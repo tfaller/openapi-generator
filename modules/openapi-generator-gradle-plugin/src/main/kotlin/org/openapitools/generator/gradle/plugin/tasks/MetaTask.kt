@@ -21,6 +21,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.internal.logging.text.StyledTextOutput
@@ -50,13 +51,14 @@ open class MetaTask : DefaultTask() {
     @get:Input
     val packageName = project.objects.property<String>()
 
+    @get:Optional
     @get:OutputDirectory
     val outputFolder = project.objects.property<String>()
 
     @TaskAction
     fun doWork() {
         val packageToPath = packageName.get().replace(".", File.separator)
-        val dir = File(outputFolder.get())
+        val dir = File(outputFolder.getOrElse("."))  // empty/unset defaults to current directory
         val klass = "${generatorName.get().titleCasedTextOnly()}Generator"
 
         val templateResourceDir = generatorName.get().hyphenatedTextOnly()
