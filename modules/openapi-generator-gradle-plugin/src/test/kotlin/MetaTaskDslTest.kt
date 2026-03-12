@@ -55,4 +55,29 @@ class MetaTaskDslTest : TestBase() {
                 "Expected a successful run, but found ${result.task(":openApiMeta")?.outcome}"
         )
     }
+
+    @Test
+    fun `clean should succeed when openApiMeta outputFolder is not configured`() {
+        // Arrange
+        withProject("""
+            | plugins {
+            |   id 'base'
+            |   id 'org.openapi.generator'
+            | }
+        """.trimMargin())
+
+        // Act
+        val result = GradleRunner.create()
+                .withProjectDir(temp)
+                .withArguments("cleanOpenApiMeta", "--stacktrace")
+                .withPluginClasspath()
+                .build()
+
+        // Assert
+        assertEquals(
+                TaskOutcome.UP_TO_DATE,
+                result.task(":cleanOpenApiMeta")?.outcome,
+                "Expected cleanOpenApiMeta to be UP_TO_DATE, but found ${result.task(":cleanOpenApiMeta")?.outcome}"
+        )
+    }
 }
